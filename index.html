@@ -385,10 +385,10 @@ class YTShim{constructor(id,vol){this.paused=true;this.duration=NaN;this._ct=0;t
 const P={q:[],i:-1,a:null,vol:S.get('vol',.8),shuf:S.get('shuf',false),rep:S.get('rep',0),err:0,ctx:null,flt:[],
 set(l,i){this.q=l.slice();this.i=i;this.go();this.saveQ()},
 add(x){this.q.push(x);if(this.i<0){this.i=0;this.go()}this.saveQ();rq()},
-async go(){const x=ct();if(!x)return;this.stop();ui(x);setPlay(0);if(x.yt&&FX.video&&!ytBlocked&&!NOVID.has(x.id)){this.loadYT(x);this.saveQ();rq();return}let u;try{u=await resolve(x)}catch{return x.yt?this.loadYT(x):this.fail()}if(ct()!==x)return;this.load(x,u,!!x.cors);this.saveQ();rq()},
+async go(){const x=ct();if(!x)return;this.stop();ui(x);setPlay(0);if(x.yt&&FX.video&&!ytBlocked&&!NOVID.has(x.id)){this.loadYT(x);this.saveQ();rq();return}let u;try{u=await resolve(x)}catch{return this.fail()}if(ct()!==x)return;this.load(x,u,!!x.cors);this.saveQ();rq()},
 load(x,u,cors){this.stop();const a=new Audio();if(cors)a.crossOrigin='anonymous';a.src=u;a.volume=this.vol;this.a=a;
  const tm=setTimeout(()=>a.onerror&&a.onerror(),9000);a.onplaying=()=>clearTimeout(tm);
- a.onerror=()=>{clearTimeout(tm);if(this.a!==a)return;if(cors)this.load(x,u,false);else if(x.alt?.length)this.load(x,x.alt.shift(),false);else{if(x.yt||x.sc||x.ia)delete x.url;x.yt?this.loadYT(x):this.fail()}};
+ a.onerror=()=>{clearTimeout(tm);if(this.a!==a)return;if(cors)this.load(x,u,false);else if(x.alt?.length)this.load(x,x.alt.shift(),false);else{if(x.yt||x.sc||x.ia)delete x.url;this.fail()}};
  a.onplay=()=>setPlay(1);a.onpause=()=>setPlay(0);a.onended=()=>this.end();a.ontimeupdate=a.onloadedmetadata=()=>prog(a);
  if(cors)this.eq(a);
  a.play().then(()=>{this.err=0;hist(x);meta(x)}).catch(e=>{if(e.name==='NotAllowedError')toast(t('tapPlay'))})},
